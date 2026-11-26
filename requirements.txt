@@ -1,0 +1,3 @@
+# Installed by the SageMaker scikit-learn container at training AND serving time.
+# Remove this line and pass --algorithm hgb to avoid any extra install.
+lightgbm==4.3.0
