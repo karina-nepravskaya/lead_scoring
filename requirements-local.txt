@@ -1,0 +1,8 @@
+# Local / Studio environment for running the scripts (not installed in SageMaker containers).
+sagemaker>=2.232,<3   # v2 API (SKLearn estimator); v3 replaced it with ModelTrainer/ModelBuilder
+boto3
+pandas
+numpy
+scikit-learn
+lightgbm
+joblib
