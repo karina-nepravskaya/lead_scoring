@@ -20,7 +20,7 @@ SPLIT_DATE = '2023-10-01'
 EVAL_END = '2024-01-31'
 
 
-def make_leads(n=N_LEADS, seed=SEED):
+def make_leads(n=N_LEADS, seed=SEED, keep_person_id=False):
   rng = np.random.default_rng(seed)
   start, end = pd.Timestamp('2021-08-01'), pd.Timestamp(EVAL_END)
   # sqrt of a uniform -> more leads in later months (business growth)
@@ -72,7 +72,7 @@ def make_leads(n=N_LEADS, seed=SEED):
   s += np.where(df['lead_created_date'] >= '2023-06-01', -0.2, 0.0)  # drift
   logit = -5.0 + 1.9 * s + rng.normal(0, 0.5, n)
   df['enrolled'] = rng.binomial(1, 1 / (1 + np.exp(-logit)))
-  return df.drop(columns=['person_id'])
+  return df if keep_person_id else df.drop(columns=['person_id'])
 
 
 def main():
