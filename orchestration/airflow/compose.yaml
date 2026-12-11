@@ -1,0 +1,83 @@
+name: lead-scoring-airflow
+x-airflow: &airflow
+  image: lead-scoring-airflow:0.1.0
+  build: .
+  user: "${AIRFLOW_UID:-50000}:0"
+  environment: &env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "true"
+    AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?Run tools/init_local.py}
+    AIRFLOW__CORE__AUTH_MANAGER: airflow.api_fastapi.auth.managers.simple.simple_auth_manager.SimpleAuthManager
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: admin:admin
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/runtime/passwords.json
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${POSTGRES_PASSWORD:?Run tools/init_local.py}@postgres/airflow
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?Run tools/init_local.py}
+    AIRFLOW__API__SECRET_KEY: ${AIRFLOW_API_SECRET:?Run tools/init_local.py}
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://api-server:8080/execution/
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "2"
+    LS_CONFIG: /opt/airflow/config/runtime.json
+    LS_ALLOW_CLOUD: ${LS_ALLOW_CLOUD:-false}
+    AWS_DEFAULT_REGION: eu-north-1
+    AWS_EC2_METADATA_DISABLED: "true"
+  volumes:
+    - ./logs:/opt/airflow/logs
+    - ./runtime:/opt/airflow/runtime
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:16.6
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run tools/init_local.py}
+      POSTGRES_DB: airflow
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U airflow"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  airflow-init:
+    <<: *airflow
+    command: [bash, -ec, "airflow db migrate && airflow pools set cloud_api 1 'Bounded Salesforce and endpoint tasks' && airflow pools set glue_jobs 1 'One paid Glue stage at a time'"]
+    restart: "no"
+
+  api-server:
+    <<: *airflow
+    command: api-server
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:8080/api/v2/monitor/health]
+      interval: 15s
+      retries: 10
+    restart: unless-stopped
+
+  scheduler:
+    <<: *airflow
+    command: scheduler
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:8974/health]
+      interval: 15s
+      retries: 10
+    restart: unless-stopped
+
+  dag-processor:
+    <<: *airflow
+    command: dag-processor
+    restart: unless-stopped
+
+  triggerer:
+    <<: *airflow
+    command: triggerer
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

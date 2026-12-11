@@ -1,0 +1,36 @@
+name: Airflow integration
+on:
+  pull_request:
+    paths: ["orchestration/airflow/**", ".github/workflows/airflow.yml"]
+  push:
+    paths: ["orchestration/airflow/**", ".github/workflows/airflow.yml"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: orchestration/airflow
+    steps:
+      - uses: actions/checkout@v6
+      - name: Generate local-only configuration
+        run: python3 tools/init_local.py
+      - name: Validate Compose and build pinned image
+        run: |
+          docker compose config --quiet
+          docker compose build
+      - name: Initialize metadata and pools
+        run: docker compose run --rm airflow-init
+      - name: Contract tests and real Airflow DAG parsing
+        run: |
+          docker compose run --rm scheduler python -m unittest discover -s /opt/airflow/project-tests -v
+          docker compose run --rm scheduler python /opt/airflow/project-tools/check_dags.py
+      - name: Start local Airflow and run fixture DAG
+        run: |
+          docker compose up -d --wait --wait-timeout 180 api-server scheduler dag-processor triggerer
+          docker compose exec -T scheduler airflow dags test lead_scoring_demo 2026-12-10
+      - name: Stop local containers
+        if: always()
+        run: docker compose down

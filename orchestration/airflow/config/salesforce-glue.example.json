@@ -1,0 +1,47 @@
+{
+  "_instructions": "Merge these keys into config/local.json. Names are EXAMPLES, NOT deployed resources. Review Glue source compatibility and history before execution.",
+  "salesforce": {
+    "secret_id": "REPLACE_WITH_EXISTING_SECRET_ID",
+    "api_version": "SET_FROM_ORG",
+    "timeout_seconds": 900,
+    "max_rows": 10000,
+    "crm_mapping": {
+      "lead_id": "External_Lead_Id__c",
+      "created_at": "Business_Created_At__c",
+      "updated_at": "SystemModstamp",
+      "email": "Email",
+      "first_name": "FirstName",
+      "program": "Course__c",
+      "quoted_price": "Quoted_Price__c",
+      "country": "Country",
+      "work_exp": "Work_Experience__c",
+      "education": "Education__c",
+      "preferred_start_date": "Preferred_Start_Date__c"
+    }
+  },
+  "glue_jobs": [
+    {
+      "name": "REPLACE_WITH_REVIEWED_SILVER_JOB_NAME",
+      "arguments": {
+        "--SOURCE_PATH": "{run_uri}/bronze/salesforce/lead/crm/",
+        "--TARGET_PATH": "{run_uri}/silver/leads/"
+      },
+      "output_arguments": ["--TARGET_PATH"],
+      "timeout_minutes": 15
+    },
+    {
+      "name": "REPLACE_WITH_REVIEWED_GOLD_JOB_NAME",
+      "arguments": {
+        "--LEADS_PATH": "{run_uri}/silver/leads/",
+        "--EVENTS_PATH": "s3://REPLACE_WITH_PINNED_INPUTS/events/",
+        "--PAYMENTS_PATH": "s3://REPLACE_WITH_PINNED_INPUTS/payments/",
+        "--CAMPAIGNS_PATH": "s3://REPLACE_WITH_PINNED_INPUTS/campaigns/",
+        "--COURSES_PATH": "s3://REPLACE_WITH_PINNED_INPUTS/courses/",
+        "--COUNTRY_GROUPS_PATH": "s3://REPLACE_WITH_PINNED_INPUTS/country_groups/",
+        "--TARGET_PATH": "{run_uri}/gold/scoring/"
+      },
+      "output_arguments": ["--TARGET_PATH"],
+      "timeout_minutes": 15
+    }
+  ]
+}

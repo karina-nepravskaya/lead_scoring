@@ -1,0 +1,23 @@
+# Explicit opt-in. AWS profiles/SSO cache are mounted; never copy them into the image.
+x-cloud: &cloud
+  environment:
+    AWS_PROFILE: ${AWS_PROFILE:-lead-scoring-dev}
+    AWS_CONFIG_FILE: /home/airflow/.aws/config
+    AWS_SHARED_CREDENTIALS_FILE: /home/airflow/.aws/credentials
+    AWS_SDK_LOAD_CONFIG: "1"
+  volumes:
+    - type: bind
+      source: ${AWS_CONFIG_DIR:?Set absolute path to your .aws directory}
+      target: /home/airflow/.aws
+      read_only: true
+    - type: bind
+      source: ./config/local.json
+      target: /opt/airflow/config/runtime.json
+      read_only: true
+
+services:
+  api-server: *cloud
+  scheduler: *cloud
+  dag-processor: *cloud
+  triggerer: *cloud
+  airflow-init: *cloud

@@ -1,0 +1,36 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ListOnlyProjectInputsAndRuns",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::lead-scoring-aws-karina-20261201",
+      "Condition": {"StringLike": {"s3:prefix": ["gold/model-data/v1/eval/*", "lead-scoring/airflow-dev/runs/*"]}}
+    },
+    {
+      "Sid": "ReadGoldAndRunArtifacts",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": ["arn:aws:s3:::lead-scoring-aws-karina-20261201/gold/model-data/v1/eval/*", "arn:aws:s3:::lead-scoring-aws-karina-20261201/lead-scoring/airflow-dev/runs/*"]
+    },
+    {
+      "Sid": "WriteOnlyIsolatedAirflowRunPrefix",
+      "Effect": "Allow",
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::lead-scoring-aws-karina-20261201/lead-scoring/airflow-dev/runs/*"
+    },
+    {
+      "Sid": "InvokeOnlyOurEndpoint",
+      "Effect": "Allow",
+      "Action": "sagemaker:InvokeEndpoint",
+      "Resource": "arn:aws:sagemaker:eu-north-1:497340049890:endpoint/lead-scoring-hgb-serverless-custom-20261202-224127"
+    },
+    {
+      "Sid": "ReadEndpointLineage",
+      "Effect": "Allow",
+      "Action": ["sagemaker:DescribeEndpoint", "sagemaker:DescribeEndpointConfig", "sagemaker:DescribeModel", "sagemaker:DescribeModelPackage"],
+      "Resource": ["arn:aws:sagemaker:eu-north-1:497340049890:endpoint/lead-scoring-hgb-serverless-custom-20261202-224127", "arn:aws:sagemaker:eu-north-1:497340049890:endpoint-config/lead-scoring-*", "arn:aws:sagemaker:eu-north-1:497340049890:model/lead-scoring-*", "arn:aws:sagemaker:eu-north-1:497340049890:model-package/lead-scoring-models/*"]
+    }
+  ]
+}
