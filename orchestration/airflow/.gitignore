@@ -1,0 +1,9 @@
+.env
+runtime/
+logs/
+__pycache__/
+*.pyc
+.venv/
+config/local.json
+build/
+*.egg-info/

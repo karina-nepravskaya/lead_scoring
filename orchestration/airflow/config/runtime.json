@@ -1,0 +1,22 @@
+{
+  "account_id": "497340049890",
+  "region": "eu-north-1",
+  "run_base_uri": "s3://lead-scoring-aws-karina-20261201/lead-scoring/airflow-dev/runs",
+  "demo_base_uri": "file:///opt/airflow/runtime/demo",
+  "gold_input_uri": "s3://lead-scoring-aws-karina-20261201/gold/model-data/v1/eval/",
+  "endpoint_name": "lead-scoring-hgb-serverless-custom-20261202-224127",
+  "endpoint_batch_size": 10,
+  "max_scoring_rows": 1000,
+  "max_gold_rows": 100000,
+  "max_gold_bytes": 52428800,
+  "currency": "USD",
+  "gold_output_template": "{run_uri}/gold/scoring/",
+  "salesforce": {
+    "secret_id": "",
+    "api_version": "SET_FROM_ORG",
+    "timeout_seconds": 900,
+    "max_rows": 10000,
+    "crm_mapping": {}
+  },
+  "glue_jobs": []
+}

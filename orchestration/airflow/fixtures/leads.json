@@ -1,0 +1,5 @@
+[
+  {"lead_id":"DEMO-001","course":"Applied_AI","traffic_source":"paid_search","device":"desktop","work_experience":"3-5","education_level":"Bachelor","media_type":"non_branded","country_group":"EU","search_type":"generic","days_to_course_start":30,"price":3500,"lead_number":1,"gclid":"SYNTHETIC-NOT-A-REAL-CLICK","click_at":"2026-12-10T09:00:00+00:00","lead_created_at":"2026-12-10T09:05:00+00:00","ad_user_data_consent":"GRANTED"},
+  {"lead_id":"DEMO-002","course":"Applied_AI","traffic_source":"organic","device":"mobile","work_experience":null,"education_level":"Master","media_type":null,"country_group":"EU","search_type":null,"days_to_course_start":10,"price":2800,"lead_number":2},
+  {"lead_id":"DEMO-003","course":"BRAND_NEW_COURSE","traffic_source":"paid_search","device":"tablet","work_experience":"0-2","education_level":null,"media_type":"branded","country_group":"Other","search_type":"brand","days_to_course_start":-1,"price":1200,"lead_number":1}
+]
